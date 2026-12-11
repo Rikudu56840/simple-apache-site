@@ -1,0 +1,30 @@
+name: Distribuisci sito Apache
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate site directory
+        run: test -d public-html && test -n "$(find public-html -type f -print -quit)"
+
+      - name: Install Apache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apache2
+
+      - name: Copy site files
+        run: |
+          sudo cp -a public-html/. /var/www/html/
+          sudo systemctl restart apache2
+
+      - name: Smoke test
+        run: curl --fail http://localhost
